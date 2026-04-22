@@ -170,12 +170,16 @@ export class CanvasRenderer {
 	}
 	
 	setOrganisms(organisms: OrganismSnapshot[]): void {
+		const newIds = new Set<string>();
 		for (const org of organisms) {
-			this.organisms.set(org.id, org);
+			if (org.isAlive) {
+				this.organisms.set(org.id, org);
+				newIds.add(org.id);
+			}
 		}
 		
-		for (const [id, org] of this.organisms) {
-			if (!org.isAlive) {
+		for (const id of this.organisms.keys()) {
+			if (!newIds.has(id)) {
 				this.organisms.delete(id);
 			}
 		}
@@ -228,6 +232,9 @@ export class CanvasRenderer {
 			this.renderHeatmap();
 		} else if (config.showTerrain) {
 			this.renderTerrain();
+		} else {
+			ctx.fillStyle = '#1a1a2e';
+			ctx.fillRect(0, 0, worldWidth * cellSize, worldHeight * cellSize);
 		}
 		
 		if (config.showWater) {

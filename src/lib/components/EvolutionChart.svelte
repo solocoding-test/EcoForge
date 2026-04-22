@@ -20,8 +20,10 @@
 	let fitnessChart: Chart | null = null;
 	let speciesChart: Chart | null = null;
 
+	let chartsInitialized = false;
+
 	$effect(() => {
-		if (populationHistory.length > 0) {
+		if (chartsInitialized && populationHistory.length > 0) {
 			updateCharts();
 		}
 	});
@@ -35,23 +37,23 @@
 
 		populationChart.data.labels = ticks;
 		populationChart.data.datasets[0].data = populations;
-		populationChart.update('none');
+		populationChart.update();
 
 		fitnessChart.data.labels = ticks;
 		fitnessChart.data.datasets[0].data = fitnesses;
-		fitnessChart.update('none');
+		fitnessChart.update();
 
 		speciesChart.data.datasets[0].data = [
 			speciesCount.extant,
 			speciesCount.extinct
 		];
-		speciesChart.update('none');
+		speciesChart.update();
 	}
 
 	function createCharts() {
 		const commonOptions = {
 			responsive: true,
-			maintainAspectRatio: true,
+			maintainAspectRatio: false,
 			plugins: {
 				legend: {
 					labels: {
@@ -74,11 +76,11 @@
 		populationChart = new Chart(populationCanvas, {
 			type: 'line',
 			data: {
-				labels: [],
+				labels: populationHistory.map((d) => d.tick),
 				datasets: [
 					{
 						label: '种群数量',
-						data: [],
+						data: populationHistory.map((d) => d.population),
 						borderColor: '#3b82f6',
 						backgroundColor: 'rgba(59, 130, 246, 0.1)',
 						fill: true,
@@ -103,11 +105,11 @@
 		fitnessChart = new Chart(fitnessCanvas, {
 			type: 'line',
 			data: {
-				labels: [],
+				labels: populationHistory.map((d) => d.tick),
 				datasets: [
 					{
 						label: '平均适应度',
-						data: [],
+						data: populationHistory.map((d) => d.meanFitness),
 						borderColor: '#10b981',
 						backgroundColor: 'rgba(16, 185, 129, 0.1)',
 						fill: true,
@@ -143,7 +145,7 @@
 				labels: ['现存物种', '已灭绝物种'],
 				datasets: [
 					{
-						data: [0, 0],
+						data: [speciesCount.extant, speciesCount.extinct],
 						backgroundColor: ['#10b981', '#ef4444'],
 						borderColor: '#1f2937'
 					}
@@ -151,7 +153,7 @@
 			},
 			options: {
 				responsive: true,
-				maintainAspectRatio: true,
+				maintainAspectRatio: false,
 				plugins: {
 					...commonOptions.plugins,
 					title: {
@@ -166,6 +168,8 @@
 				}
 			}
 		} as ChartConfiguration);
+
+		chartsInitialized = true;
 	}
 
 	onMount(async () => {
@@ -184,13 +188,13 @@
 	<h3 class="text-lg font-semibold text-white">演化统计</h3>
 
 	<div class="grid grid-cols-3 gap-4">
-		<div class="rounded border border-gray-700 bg-gray-900 p-2">
+		<div class="rounded border border-gray-700 bg-gray-900 p-2" style="height: 250px;">
 			<canvas bind:this={populationCanvas}></canvas>
 		</div>
-		<div class="rounded border border-gray-700 bg-gray-900 p-2">
+		<div class="rounded border border-gray-700 bg-gray-900 p-2" style="height: 250px;">
 			<canvas bind:this={fitnessCanvas}></canvas>
 		</div>
-		<div class="rounded border border-gray-700 bg-gray-900 p-2">
+		<div class="rounded border border-gray-700 bg-gray-900 p-2" style="height: 250px;">
 			<canvas bind:this={speciesCanvas}></canvas>
 		</div>
 	</div>

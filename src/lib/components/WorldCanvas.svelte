@@ -42,6 +42,11 @@
 			renderer = new CanvasRenderer(canvas);
 			renderer.setWorldSize(worldWidth, worldHeight);
 			renderer.setTerrain(terrain);
+			renderer.setOrganisms(organisms);
+			renderer.setFoodSources(foodSources);
+			renderer.setWaterSources(waterSources);
+			renderer.setPopulationDensity(populationDensity);
+			renderer.setConfig({ showHeatmap });
 
 			if (onOrganismClick) {
 				renderer.setOnOrganismClick(onOrganismClick);
@@ -51,6 +56,7 @@
 			}
 
 			renderer.startAnimation();
+			renderer.render();
 		}
 	});
 
@@ -58,6 +64,12 @@
 		if (renderer) {
 			renderer.destroy();
 			renderer = null;
+		}
+	});
+
+	$effect(() => {
+		if (renderer) {
+			renderer.setTerrain(terrain);
 		}
 	});
 
@@ -92,6 +104,6 @@
 	});
 </script>
 
-<div class="relative overflow-hidden rounded-lg border border-gray-700 bg-gray-900">
-	<canvas bind:this={canvas} class="block max-w-full"></canvas>
+<div class="relative overflow-auto rounded-lg border border-gray-700 bg-gray-900" style="min-width: 800px; min-height: 800px;">
+	<canvas bind:this={canvas}></canvas>
 </div>
