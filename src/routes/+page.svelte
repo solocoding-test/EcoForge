@@ -7,6 +7,9 @@
 		OrganismSnapshot,
 		OrganismDetailResponse,
 		Species,
+		TerrainCell,
+		FoodSource,
+		WaterSource,
 		PhylogeneticTree as PhylogeneticTreeType
 	} from '$lib/types';
 
@@ -47,6 +50,10 @@
 	let populationHistory = $state<
 		Array<{ tick: number; population: number; meanFitness: number }>
 	>([]);
+	let terrain = $state<TerrainCell[][]>([]);
+	let foodSources = $state<FoodSource[]>([]);
+	let waterSources = $state<WaterSource[]>([]);
+	let speciesCount = $state({ extant: 0, extinct: 0, total: 0 });
 
 	let animationFrameId: number | null = null;
 	let lastUpdateTime = 0;
@@ -83,6 +90,15 @@
 
 		tick = engine.tick;
 		stats = engine.stats;
+
+		terrain = engine.world.terrain;
+		foodSources = Array.from(engine.world.foodSources.values());
+		waterSources = Array.from(engine.world.waterSources.values());
+		speciesCount = {
+			extant: stats?.phylogeny.extantSpecies ?? 0,
+			extinct: stats?.phylogeny.extinctSpecies ?? 0,
+			total: stats?.phylogeny.totalSpecies ?? 0
+		};
 
 		const aliveOrganisms = Array.from(engine.organisms.values())
 			.filter((o) => o.isAlive)
@@ -217,16 +233,6 @@
 			cancelAnimationFrame(animationFrameId);
 		}
 	});
-
-	const speciesCount = $derived({
-		extant: stats?.phylogeny.extantSpecies ?? 0,
-		extinct: stats?.phylogeny.extinctSpecies ?? 0,
-		total: stats?.phylogeny.totalSpecies ?? 0
-	});
-
-	const terrain = $derived(engine?.world.terrain ?? []);
-	const foodSources = $derived(engine ? Array.from(engine.world.foodSources.values()) : []);
-	const waterSources = $derived(engine ? Array.from(engine.world.waterSources.values()) : []);
 </script>
 
 <div class="min-h-screen bg-gray-900 text-white">
