@@ -158,7 +158,10 @@
 	}
 
 	function handleReset() {
-		engine?.reset();
+		if (engine) {
+			engine.reset();
+			updateUI();
+		}
 		isRunning = false;
 		isPaused = false;
 		tick = 0;

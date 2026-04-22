@@ -657,6 +657,9 @@ export class SimulationEngine {
 	}
 	
 	reset(): void {
+		this._config.terrainSeed = Date.now();
+		this._prng = new PRNG(this._config.terrainSeed);
+		
 		this._organisms.clear();
 		this._deadOrganisms.clear();
 		this._spatialIndex.clear();
