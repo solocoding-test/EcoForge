@@ -89,11 +89,11 @@
 		if (!engine) return;
 
 		tick = engine.tick;
-		stats = engine.stats;
+		stats = { ...engine.stats };
 
-		terrain = engine.world.terrain;
-		foodSources = Array.from(engine.world.foodSources.values());
-		waterSources = Array.from(engine.world.waterSources.values());
+		terrain = engine.world.terrain.map(row => [...row]);
+		foodSources = Array.from(engine.world.foodSources.values()).map(f => ({ ...f }));
+		waterSources = Array.from(engine.world.waterSources.values()).map(w => ({ ...w }));
 		speciesCount = {
 			extant: stats?.phylogeny.extantSpecies ?? 0,
 			extinct: stats?.phylogeny.extinctSpecies ?? 0,
@@ -109,7 +109,7 @@
 			speciesId: o.speciesId,
 			x: o.x,
 			y: o.y,
-			genome: o.genome,
+			genome: { ...o.genome },
 			energy: o.energy,
 			maxEnergy: o.maxEnergy,
 			age: o.age,
@@ -124,7 +124,7 @@
 
 		const newSpecies = new Map<string, Species>();
 		for (const s of engine.phylogeny.getAllSpecies()) {
-			newSpecies.set(s.id, s);
+			newSpecies.set(s.id, { ...s });
 		}
 		species = newSpecies;
 
@@ -176,8 +176,8 @@
 	function handleReset() {
 		if (engine) {
 			engine.reset();
-			updateUI();
 		}
+		
 		isRunning = false;
 		isPaused = false;
 		tick = 0;
@@ -185,6 +185,16 @@
 		organisms = [];
 		populationHistory = [];
 		selectedOrganismDetail = null;
+		terrain = [];
+		foodSources = [];
+		waterSources = [];
+		speciesCount = { extant: 0, extinct: 0, total: 0 };
+		species = new Map();
+		phylogeneticTree = null;
+		
+		if (engine) {
+			updateUI();
+		}
 	}
 
 	function handleConfigChange(newConfig: Partial<SimulationConfig>) {
